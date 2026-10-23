@@ -1,7 +1,6 @@
 export interface Env {
   DB: D1Database;
   KV: KVNamespace;
-  BACKUP: R2Bucket;
   /** 逗號分隔的允許來源 */
   ALLOWED_ORIGINS: string;
   /** token 存活秒數（預設 30 天） */

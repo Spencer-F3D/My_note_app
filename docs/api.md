@@ -203,14 +203,14 @@
 ## 14. `GET /backup/status`
 
 ```json
-{ "lastBackupAt": "2026-10-23T14:10:57.040Z", "hoursSince": 0.1, "stale": false, "r2Key": "backups/2026-10-23T14-10-57-040Z.json" }
+{ "lastBackupAt": "2026-10-23T14:10:57.040Z", "hoursSince": 0.1, "stale": false, "storageKey": "backups/2026-10-23T14-10-57-040Z.json" }
 ```
 
 `stale`：超過 48 小時或從未備份 → `true`（前端標紅，A10）。
 
 ## 15. `POST /backup/run`
 
-立即備份到 R2，回傳 `{ key, at, notes, exams }`。保留最近 14 份。
+立即備份到 D1 的 `backups` 表，回傳 `{ key, at, notes, exams }`。保留最近 14 份（見 `docs/adr/004-backup-storage.md`）。
 
 ## 16. `POST /backup/import`
 

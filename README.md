@@ -1,10 +1,12 @@
 # 課堂筆記（Note App）
 
-純文字筆記 + 測驗日曆，單帳號自用。Windows 桌面版（Tauri v2）+ 後端（Cloudflare Workers + D1 + KV + R2）。
+純文字筆記 + 測驗日曆，單帳號自用。Windows 桌面版（Tauri v2）+ 後端（Cloudflare Workers + D1 + KV）。
 
 - 計劃書：`../課堂筆記App-MVP計劃-v3.3.md`
 - API 合約：`docs/api.md` ⇄ `packages/shared/src/schema.ts`
 - 使用說明：`docs/using.md`
+
+**已部署後端**：<https://noteapp.labelbuddy-ai.workers.dev>（Cloudflare 免費方案，見 `docs/deploy.md`）
 
 ---
 
@@ -39,7 +41,7 @@ pnpm dev
 
 ```powershell
 # 測試
-pnpm --filter @note/server test        # 41 項 API 測試
+pnpm --filter @note/server test        # 42 項 API 測試
 pnpm --filter @note/server smoke       # 26 項端到端冒煙（需後端已啟動）
 
 # 型別檢查
@@ -58,7 +60,7 @@ pnpm build:desktop
 | `AUTH_SALT` | PBKDF2 salt（hex），seed 腳本用 |
 | `SEED_USERNAME` / `SEED_PASSWORD` | 建立單一帳號用 |
 
-前端：`VITE_API_BASE`（預設 `http://127.0.0.1:8787`）。打包桌面版前請改成已部署的 Worker 位址，或維持本機後端。
+前端：`VITE_API_BASE`（開發時預設 `http://127.0.0.1:8787`）。正式建置由 `apps/web/.env.production` 指定，目前指向已部署的 Worker `https://noteapp.labelbuddy-ai.workers.dev`。
 
 ## schema 修改權責（硬規則）
 

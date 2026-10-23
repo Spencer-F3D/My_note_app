@@ -14,10 +14,6 @@ migrations_dir = "migrations"
 binding = "KV"
 id = "00000000000000000000000000000001"
 
-[[r2_buckets]]
-binding = "BACKUP"
-bucket_name = "noteapp-backups"
-
 [triggers]
 crons = ["0 18 * * *"]
 
@@ -27,8 +23,7 @@ TOKEN_TTL_SECONDS = "2592000"
 PBKDF2_ITERATIONS = "100000"
 
 # ── 正式環境 ──
-# 部署步驟見 docs/deploy.md。
-# 重要：建立 D1 / KV / R2 後，把真實 id 貼回下面對應欄位。
+# 部署步驟見 docs/deploy.md。建立 D1 / KV 後把真實 id 貼回下面對應欄位。
 [env.production]
 name = "noteapp"
 
@@ -40,16 +35,12 @@ PBKDF2_ITERATIONS = "100000"
 [[env.production.d1_databases]]
 binding = "DB"
 database_name = "noteapp-prod"
-database_id = "REPLACE_WITH_PRODUCTION_D1_ID"
+database_id = "fbd898c8-e1af-400a-b4b4-624ce0316e2f"
 migrations_dir = "migrations"
 
 [[env.production.kv_namespaces]]
 binding = "KV"
-id = "REPLACE_WITH_PRODUCTION_KV_ID"
-
-[[env.production.r2_buckets]]
-binding = "BACKUP"
-bucket_name = "noteapp-backups"
+id = "acff0b1978a74f5fa412d1014327fd8b"
 
 [env.production.triggers]
 crons = ["0 18 * * *"]

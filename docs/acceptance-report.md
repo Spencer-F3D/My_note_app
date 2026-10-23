@@ -76,7 +76,7 @@
 2. 把 `meta.last_backup_at` 改成 72 小時前 → `stale=true`、`hoursSince≈80`（前端標紅）✅
 3. 再次備份 → `stale=false` ✅
 
-**保留策略實測**：連續觸發 16 次 `POST /backup/run`，本機 R2 bucket 最終保留 **14** 個物件（自動刪除最舊 2 份），符合 P4-4「保留 14 份」。
+**保留策略實測**：連續觸發 16 次 `POST /backup/run`，`backups` 表最終保留 **14** 列（自動刪除最舊 2 份），符合 P4-4「保留 14 份」。同一測試已納入 `apps/server/test/api.test.ts`（`連續備份 16 次只保留 14 份`）作為回歸測試。
 
 ---
 
@@ -110,10 +110,26 @@ Android SDK/NDK 未安裝且磁碟不足（`docs/adr/002-shell.md`）。UI 已�
 - ✅ `課堂筆記_1.0.0_x64_zh-TW.msi`（1.62 MiB）已產出
 - ✅ `noteapp.exe` 實際啟動，視窗標題「課堂筆記」
 - ✅ 在打包後的 App 內以真實帳密登入成功，載入 5 則筆記（`docs/evidence/tauri-after-login2.png`）
+- ✅ **改指向雲端後端重新打包，App 內登入成功並載入雲端資料**（`docs/evidence/tauri-cloud-login.png`，Origin `http://tauri.localhost` → HTTPS Worker → D1）
 - ⚠️ 未在「乾淨的 Windows」上安裝 MSI（本機已有開發環境）
 - ⛔ APK 未產出
 
 ---
+
+## 雲端部署驗證（2026-10-23）
+
+Worker：<https://noteapp.labelbuddy-ai.workers.dev>（Cloudflare 免費方案，APAC）
+
+| 檢查 | 結果 |
+|---|---|
+| `GET /health` | `{"ok":true,"db":"ok"}` ✅ |
+| 無 token 存取 `/notes` | 401 ✅ |
+| 正式環境冒煙（26 項，真實 HTTPS） | 26/26 ✅ |
+| D1 migration（0001 + 0002） | 遠端套用成功 ✅ |
+| 單一帳號 seed | 寫入成功 ✅ |
+| Cron trigger | `0 18 * * *` 已部署 ✅ |
+
+> 注意：正式資料庫**刻意保持空白**（只建帳號），沒有把本機示範資料搬上去，避免你的真實筆記與測試資料混在一起。
 
 ## 已知限制（不影響上述判定）
 
@@ -130,7 +146,7 @@ pnpm --filter @note/server dev
 pnpm --filter @note/web dev
 
 # 各層驗證
-pnpm --filter @note/server test          # 41
+pnpm --filter @note/server test          # 42
 pnpm --filter @note/server smoke         # 26
 node scripts/e2e-check.mjs               # 9
 node scripts/acceptance-check.mjs        # 4

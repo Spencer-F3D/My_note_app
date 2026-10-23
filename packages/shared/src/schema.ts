@@ -195,7 +195,8 @@ export const backupStatusSchema = z.object({
   hoursSince: z.number().nullable(),
   /** 超過 48 h 或從未備份 → true（主控台標紅） */
   stale: z.boolean(),
-  r2Key: z.string().nullable(),
+  /** 最近一份備份的儲存鍵（backups/<ISO>.json） */
+  storageKey: z.string().nullable(),
 });
 
 export type BackupStatus = z.infer<typeof backupStatusSchema>;

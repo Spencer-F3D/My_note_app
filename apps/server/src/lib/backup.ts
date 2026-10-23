@@ -95,16 +95,26 @@ export async function setMeta(env: Env, key: string, value: string): Promise<voi
     .run();
 }
 
-/** 寫入 R2、更新心跳、修剪至 14 份 */
+/**
+ * 寫入 D1 的 backups 表、更新心跳、修剪至 14 份。
+ *
+ * 原本計劃用 R2，但 Cloudflare 的 R2 需先在控制台開通並綁定付款方式；
+ * 改用 D1 儲存可在免費方案、無需付款方式的前提下保留同樣的
+ * 「自動備份 + 14 份保留 + 心跳」行為。見 docs/adr/004-backup-storage.md。
+ */
 export async function runBackup(env: Env): Promise<{ key: string; at: string; notes: number; exams: number }> {
   const user = await getSingleUser(env);
   const payload = await buildBackup(env, user);
   const at = payload.exportedAt;
   const key = `${BACKUP_PREFIX}${at.replace(/[:.]/g, '-')}.json`;
+  const json = JSON.stringify(payload);
 
-  await env.BACKUP.put(key, JSON.stringify(payload), {
-    httpMetadata: { contentType: 'application/json; charset=utf-8' },
-  });
+  await env.DB.prepare(
+    'INSERT OR REPLACE INTO backups (key, created_at, size_bytes, payload) VALUES (?, ?, ?, ?)',
+  )
+    .bind(key, at, json.length, json)
+    .run();
+
   await setMeta(env, 'last_backup_at', at);
   await setMeta(env, 'last_backup_key', key);
 
@@ -113,27 +123,30 @@ export async function runBackup(env: Env): Promise<{ key: string; at: string; no
   return { key, at, notes: payload.notes.length, exams: payload.exams.length };
 }
 
+/** 只保留最新 RETENTION 份 */
 async function pruneOldBackups(env: Env): Promise<void> {
-  const listed = await env.BACKUP.list({ prefix: BACKUP_PREFIX, limit: 1000 });
-  const keys = listed.objects
-    .map((o) => o.key)
-    .filter((k) => k.endsWith('.json'))
-    .sort();
-  const excess = keys.slice(0, Math.max(0, keys.length - RETENTION));
-  for (const key of excess) await env.BACKUP.delete(key);
+  const { results } = await env.DB.prepare(
+    'SELECT key FROM backups ORDER BY created_at DESC LIMIT -1 OFFSET ?',
+  )
+    .bind(RETENTION)
+    .all<{ key: string }>();
+
+  for (const row of results ?? []) {
+    await env.DB.prepare('DELETE FROM backups WHERE key = ?').bind(row.key).run();
+  }
 }
 
 export async function getBackupStatus(env: Env): Promise<BackupStatus> {
   const last = await getMeta(env, 'last_backup_at');
   const key = await getMeta(env, 'last_backup_key');
-  if (!last) return { lastBackupAt: null, hoursSince: null, stale: true, r2Key: null };
+  if (!last) return { lastBackupAt: null, hoursSince: null, stale: true, storageKey: null };
 
   const hours = (Date.now() - new Date(last).getTime()) / 3_600_000;
   return {
     lastBackupAt: last,
     hoursSince: Math.round(hours * 10) / 10,
     stale: hours > STALE_HOURS,
-    r2Key: key,
+    storageKey: key,
   };
 }
 

@@ -13,7 +13,7 @@
 | 後端 | Hono on Cloudflare Workers | 輕量、TypeScript 原生、`app.request()` 好測 |
 | 資料庫 | D1（SQLite） | 免費方案足夠單人使用；SQL 直觀 |
 | Token 儲存 | KV（TTL 30 天） | 免維護 session 表；撤銷即刪 key |
-| 備份 | R2（私有 bucket）+ Cron Trigger | 免費方案；物件儲存適合整包 JSON |
+| 備份 | D1 的 `backups` 表 + Cron Trigger | 免費、不需付款方式；R2 開通需綁卡（見 ADR-004） |
 | 外殼 | Tauri v2 | 計劃書選 C（保住雙原生外殼）；Rust 已在本機可用 |
 | 驗證 | zod | 前後端共用同一份 schema，避免契約漂移 |
 

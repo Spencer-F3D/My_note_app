@@ -360,6 +360,16 @@ describe('備份端點', () => {
     expect(status.json.hoursSince).toBeLessThan(1);
   });
 
+  it('連續備份 16 次只保留 14 份', async () => {
+    for (let i = 0; i < 16; i++) {
+      const r = await api('/backup/run', { method: 'POST' }, token);
+      expect(r.status).toBe(200);
+      await new Promise((resolve) => setTimeout(resolve, 5));
+    }
+    const row = await env.DB.prepare('SELECT COUNT(*) AS n FROM backups').first<{ n: number }>();
+    expect(row?.n).toBe(14);
+  });
+
   it('POST /backup/import 還原後筆數一致', async () => {
     await api('/notes', jsonBody({ title: '還原測試' }), token);
     const exported = await api('/backup/export', {}, token);

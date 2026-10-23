@@ -44,12 +44,12 @@
 | Token 生命週期 | 30 天 TTL；登出立即刪除 |
 | 暴力破解 | 同 IP 每分鐘 5 次失敗 → 429（KV 計數，60 秒窗口） |
 | CORS | 白名單，不用 `*`；只允許 Tauri 與本機開發來源 |
-| 備份 | R2 bucket 私有；`/backup/*` 全部需 token |
+| 備份 | 存在 D1 的 `backups` 表；`/backup/*` 全部需 token |
 | 敏感檔案 | `.dev.vars`、`*.pem`、`*.key`、`*.keystore` 均在 `.gitignore` |
 | 前端 XSS | React 預設跳脫；未使用 `dangerouslySetInnerHTML`；搜尋高亮以 React 節點組合，不拼接 HTML |
 
 ## 已知取捨
 
 - **Token 存 localStorage**：Tauri 的 WebView2 profile 目錄可被同使用者讀取，與「存 tauri store」等價；換來少一個 plugin 依賴。若日後要更嚴格，可改用 OS 金鑰鏈。
-- **未做備份檔加密**：計劃書 §7 明訂「不做檔案加密」，R2 為私有 bucket。
+- **未做備份檔加密**：計劃書 §7 明訂「不做檔案加密」；備份與正式資料同在 D1，靠 Cloudflare 帳號權限保護（見 `docs/adr/004-backup-storage.md` 的取捨說明）。
 - **單帳號**：沒有角色與權限模型；`FORBIDDEN` 錯誤碼保留但未使用。

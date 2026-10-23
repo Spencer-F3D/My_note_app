@@ -67,7 +67,16 @@ if (!existsSync(wranglerBin)) {
   process.exit(1);
 }
 
-const args = [wranglerBin, 'd1', 'execute', dbName, remote ? '--remote' : '--local', '--file', tmpSql];
+const args = [
+  wranglerBin,
+  'd1',
+  'execute',
+  dbName,
+  remote ? '--remote' : '--local',
+  ...(remote ? ['--env', 'production'] : []),
+  '--file',
+  tmpSql,
+];
 console.log(`[seed] ${remote ? 'REMOTE' : 'LOCAL'} ${dbName} user=${username} iterations=${iterations}`);
 
 try {

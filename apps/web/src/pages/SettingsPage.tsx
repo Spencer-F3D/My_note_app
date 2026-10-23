@@ -151,7 +151,7 @@ export default function SettingsPage() {
               {stale ? '（超過 48 小時或從未備份）' : ''}
             </dd>
             <dt>儲存位置</dt>
-            <dd className="mono">{status?.r2Key ?? '—'}</dd>
+            <dd className="mono">{status?.storageKey ?? '—'}</dd>
           </dl>
         )}
 
@@ -176,7 +176,7 @@ export default function SettingsPage() {
             }}
           />
         </div>
-        <p className="hint">備份由每日排程寫入私有 R2 bucket，保留最近 14 份。</p>
+        <p className="hint">備份由每日排程寫入資料庫（D1），保留最近 14 份。</p>
       </section>
 
       <section className="card">
