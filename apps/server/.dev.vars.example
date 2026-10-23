@@ -1,0 +1,5 @@
+# 複製為 .dev.vars（已被 .gitignore 排除），只給 seed 腳本用。
+# 正式環境請用 `wrangler secret put` 或直接以環境變數帶入。
+AUTH_SALT=b4d3f1a2c5e60718293a4b5c6d7e8f90a1b2c3d4e5f60718293a4b5c6d7e8f90
+SEED_USERNAME=Spencer
+SEED_PASSWORD=Spencer_13

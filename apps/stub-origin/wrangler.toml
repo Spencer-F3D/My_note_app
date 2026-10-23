@@ -1,0 +1,5 @@
+name = "noteapp-stub-origin"
+main = "src/index.ts"
+compatibility_date = "2025-01-15"
+
+# 丟棄式：只為了抓出 webview 的真實 Origin（P0-6）。不需要任何 binding。

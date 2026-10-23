@@ -1,0 +1,28 @@
+{
+  "name": "note-app",
+  "private": true,
+  "version": "0.1.0",
+  "description": "課堂筆記 + 測驗日曆 App（Tauri v2 + Cloudflare Workers）",
+  "packageManager": "pnpm@10.34.7",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "dev": "pnpm -r --parallel dev",
+    "dev:server": "pnpm --filter @note/server dev",
+    "dev:web": "pnpm --filter @note/web dev",
+    "typecheck": "pnpm -r typecheck",
+    "test": "pnpm --filter @note/server test",
+    "build": "pnpm -r build",
+    "build:desktop": "pnpm --filter @note/web tauri build",
+    "db:migrate:local": "pnpm --filter @note/server db:migrate:local",
+    "db:seed:local": "pnpm --filter @note/server db:seed:local",
+    "smoke": "pwsh -NoProfile -File ./apps/server/scripts/smoke.ps1"
+  },
+  "devDependencies": {
+    "typescript": "^5.7.3"
+  },
+  "pnpm": {
+    "onlyBuiltDependencies": ["esbuild", "workerd", "sharp", "@tauri-apps/cli"]
+  }
+}

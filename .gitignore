@@ -1,0 +1,42 @@
+# 依賴
+node_modules/
+.pnpm-store/
+
+# 建置產物
+dist/
+build/
+apps/web/dist/
+apps/web/src-tauri/target/
+apps/web/src-tauri/gen/
+apps/stub-origin/dist/
+
+# Tauri
+target/
+.tauri/
+*.msi
+*.apk
+*.exe
+*.dmg
+
+# Cloudflare 本機狀態
+.wrangler/
+.dev.vars
+.dev.vars.*
+!.dev.vars.example
+
+# 敏感資訊
+*.pem
+*.key
+*.keystore
+*.jks
+
+# 測試與工具
+coverage/
+*.log
+.DS_Store
+Thumbs.db
+
+# 編輯器
+.vscode/*
+!.vscode/extensions.json
+.idea/

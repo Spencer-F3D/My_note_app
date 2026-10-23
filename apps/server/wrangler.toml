@@ -1,0 +1,55 @@
+# 開發（本機）設定。正式環境見 [env.production]。
+name = "noteapp"
+main = "src/index.ts"
+compatibility_date = "2025-01-15"
+
+# ── 本機開發用（wrangler dev 會用 --local，不碰雲端）──
+[[d1_databases]]
+binding = "DB"
+database_name = "noteapp-dev"
+database_id = "00000000-0000-0000-0000-000000000001"
+migrations_dir = "migrations"
+
+[[kv_namespaces]]
+binding = "KV"
+id = "00000000000000000000000000000001"
+
+[[r2_buckets]]
+binding = "BACKUP"
+bucket_name = "noteapp-backups"
+
+[triggers]
+crons = ["0 18 * * *"]
+
+[vars]
+ALLOWED_ORIGINS = "http://localhost:5173,http://127.0.0.1:5173,http://tauri.localhost,https://tauri.localhost,tauri://localhost"
+TOKEN_TTL_SECONDS = "2592000"
+PBKDF2_ITERATIONS = "100000"
+
+# ── 正式環境 ──
+# 部署步驟見 docs/deploy.md。
+# 重要：建立 D1 / KV / R2 後，把真實 id 貼回下面對應欄位。
+[env.production]
+name = "noteapp"
+
+[env.production.vars]
+ALLOWED_ORIGINS = "http://tauri.localhost,https://tauri.localhost,tauri://localhost"
+TOKEN_TTL_SECONDS = "2592000"
+PBKDF2_ITERATIONS = "100000"
+
+[[env.production.d1_databases]]
+binding = "DB"
+database_name = "noteapp-prod"
+database_id = "REPLACE_WITH_PRODUCTION_D1_ID"
+migrations_dir = "migrations"
+
+[[env.production.kv_namespaces]]
+binding = "KV"
+id = "REPLACE_WITH_PRODUCTION_KV_ID"
+
+[[env.production.r2_buckets]]
+binding = "BACKUP"
+bucket_name = "noteapp-backups"
+
+[env.production.triggers]
+crons = ["0 18 * * *"]

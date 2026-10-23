@@ -1,0 +1,26 @@
+[
+  {
+    "id": "A6",
+    "name": "無 token / 錯誤 token / 錯誤密碼 / 超限 → 401/401/401/429",
+    "ok": true,
+    "detail": "401/401/401/429"
+  },
+  {
+    "id": "A3",
+    "name": "5 個邊界測驗落在正確日期；區間查詢不含下月",
+    "ok": true,
+    "detail": "created=5 rightDay=true feb=4"
+  },
+  {
+    "id": "A10",
+    "name": "手動備份後心跳更新；超過 48h 轉紅；再備份恢復",
+    "ok": true,
+    "detail": "fresh=false stale=true(80h) recovered=false"
+  },
+  {
+    "id": "A7",
+    "name": "斷網有提示、內容存 localStorage、恢復後成功儲存",
+    "ok": true,
+    "detail": "banner=true draft=true server=true"
+  }
+]

@@ -1,0 +1,29 @@
+{
+  "name": "@note/server",
+  "version": "0.2.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler dev --port 8787",
+    "deploy": "wrangler deploy --env production",
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "db:migrate:local": "wrangler d1 execute noteapp-dev --local --file=./migrations/0001_init.sql",
+    "db:seed:local": "node ./scripts/seed.mjs --local",
+    "db:migrate:remote": "wrangler d1 execute noteapp-prod --remote --file=./migrations/0001_init.sql",
+    "db:seed:remote": "node ./scripts/seed.mjs --remote",
+    "smoke": "pwsh -NoProfile -File ./scripts/smoke.ps1"
+  },
+  "dependencies": {
+    "@note/shared": "workspace:*",
+    "hono": "^4.6.14",
+    "zod": "^3.24.1"
+  },
+  "devDependencies": {
+    "@cloudflare/vitest-pool-workers": "^0.23.0",
+    "typescript": "^5.7.3",
+    "vitest": "~4.1.12",
+    "wrangler": "^4.0.0"
+  }
+}
