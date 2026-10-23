@@ -76,6 +76,8 @@
 2. 把 `meta.last_backup_at` 改成 72 小時前 → `stale=true`、`hoursSince≈80`（前端標紅）✅
 3. 再次備份 → `stale=false` ✅
 
+**保留策略實測**：連續觸發 16 次 `POST /backup/run`，本機 R2 bucket 最終保留 **14** 個物件（自動刪除最舊 2 份），符合 P4-4「保留 14 份」。
+
 ---
 
 ## A1 / A2 / A5 / A8 / A9 的說明（未達「全綠」）
