@@ -1,0 +1,68 @@
+{
+  "base": "http://127.0.0.1:8787",
+  "at": "2026-10-24T02:15:16.576Z",
+  "total": 10,
+  "passed": 10,
+  "results": [
+    {
+      "id": "C1",
+      "name": "同時編輯（先後）→ 後寫者 409，無靜默覆蓋",
+      "ok": true,
+      "detail": "A=200 B=409 serverVersion=2"
+    },
+    {
+      "id": "C2",
+      "name": "同時送出同一版本 → 恰好一個 200、一個 409",
+      "ok": true,
+      "detail": "statuses=200/409 version=2"
+    },
+    {
+      "id": "C3",
+      "name": "一端改、另一端刪 → 後續寫入 404",
+      "ok": true,
+      "detail": "A=200 Bdel=200 A再改=404"
+    },
+    {
+      "id": "C4",
+      "name": "一端刪、另一端改 → 寫入 404",
+      "ok": true,
+      "detail": "Bdel=200 A=404"
+    },
+    {
+      "id": "C5",
+      "name": "A 刪除後 B 的清單看不到（軟刪除）",
+      "ok": true,
+      "detail": "before=true after=false"
+    },
+    {
+      "id": "C6",
+      "name": "A 新增後 B 立刻查得到（無手動同步）",
+      "ok": true,
+      "detail": "seen=true"
+    },
+    {
+      "id": "C7",
+      "name": "測驗同時編輯 → 409 並附 serverExam",
+      "ok": true,
+      "detail": "A=200 B=409 serverVersion=2"
+    },
+    {
+      "id": "C8",
+      "name": "測驗一端改、另一端刪 → 後續 404",
+      "ok": true,
+      "detail": "A=200 Bdel=200 A再改=404"
+    },
+    {
+      "id": "C9",
+      "name": "離線草稿帶舊版本重試 → 409 且不覆蓋線上內容",
+      "ok": true,
+      "detail": "A=200 Bretry=409 server=\"A 在線上改了\""
+    },
+    {
+      "id": "C10",
+      "name": "兩端連續交錯 5 次 → 版本 1→6，內容為最後寫入",
+      "ok": true,
+      "detail": "statuses=200/200/200/200/200 version=6"
+    }
+  ]
+}

@@ -11,7 +11,7 @@
 | A2 | 跨裝置可見 | ⚠️ 部分 | 同一後端、無手動同步；未做兩台實機計時 |
 | A3 | 日曆不漏 | ✅ 通過 | `scripts/acceptance-check.mjs`（自動化） |
 | A4 | 資料不丟 | ✅ 通過 | `docs/restore-drill.md` |
-| A5 | 兩端一致 | ⚠️ 部分 | 1 組衝突流程自動化通過；10 組矩陣未全跑 |
+| A5 | 兩端一致 | ✅ 通過 | `scripts/consistency-check.mjs`（10 組，10/10）+ `scripts/e2e-check.mjs`（UI 二選一） |
 | A6 | 認證有效 | ✅ 通過 | `scripts/acceptance-check.mjs` + 41 項單元測試 |
 | A7 | 輸入不白打 | ✅ 通過 | `scripts/acceptance-check.mjs`（CDP 斷網） |
 | A8 | 額度安全 | ⛔ 未驗證 | 需連續 3 個工作天真實使用（計劃書 §8） |
@@ -22,9 +22,10 @@
 
 | 類型 | 數量 | 結果 |
 |---|---|---|
-| API 單元／整合測試（vitest + Workers pool） | 41 | 41 通過 |
+| API 單元／整合測試（vitest + Workers pool） | 42 | 42 通過 |
 | 端到端冒煙（`smoke.ps1`，實際 HTTP） | 26 | 26 通過 |
 | UI 互動測試（headless Chrome + CDP） | 9 | 9 通過 |
+| 兩端交錯一致性（P4-9） | 10 | 10 通過 |
 | 驗收自動化（A3/A6/A7/A10） | 4 | 4 通過 |
 | 還原演練 | 1 | 通過 |
 
@@ -94,11 +95,25 @@ Android SDK/NDK 未安裝且磁碟不足（`docs/adr/002-shell.md`）。UI 已�
 （前端 `staleTime: 5s` + `refetchOnWindowFocus`）。衝突測試已證明跨客戶端讀寫一致。
 **但未在兩台實機、同一 WiFi、RTT<100ms 條件下計時，不能算通過。**
 
-### A5 兩端一致 — 部分
+### A5 兩端一致 — 通過
 
-已自動化 1 組：UI 編輯 → API 修改造成版本衝突 → 對話框出現 → 選「保留本機」→
-後端內容為本機版本、`version` 遞增（`scripts/e2e-check.mjs`，9/9 通過）。
-**計劃書要求的 10 組交錯矩陣（含一端改一端刪、斷網中編輯）尚未全部執行。**
+2026-10-24 以兩個獨立 token 模擬「電腦端」與「手機端」，執行 `scripts/consistency-check.mjs`，10/10 通過：
+
+| 案例 | 實測結果 |
+|---|---|
+| C1 同時編輯（先後） | 後寫者 409，附 `serverVersion` 與 `serverNote` |
+| C2 真正並發同一版本 | 恰好一個 200、一個 409 |
+| C3 一端改、另一端刪 | 後續寫入 404 |
+| C4 一端刪、另一端改 | 寫入 404 |
+| C5 A 刪除後 B 清單 | B 看不到（軟刪除） |
+| C6 A 新增後 B 立即查 | B 立即可見，無同步按鈕 |
+| C7 測驗同時編輯 | 409 並附 `serverExam` |
+| C8 測驗一端改、另一端刪 | 後續寫入 404 |
+| C9 離線草稿帶舊版本重試 | 409，不覆蓋線上內容 |
+| C10 兩端連續交錯 5 次 | 版本 1→6 嚴格遞增，無靜默覆蓋 |
+
+完整輸出：`docs/evidence/consistency-10.json`。
+UI 層另由 `scripts/e2e-check.mjs` 驗證「衝突對話框 → 保留本機 → 後端內容正確」（9/9 通過）。
 
 ### A8 額度安全 — 未驗證
 
