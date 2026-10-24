@@ -36,24 +36,55 @@ Java     JDK 17.0.20
 
 > 首次編譯是全案最耗時的一步；之後改前端不需要重編 Rust。
 
-## Android
+## Android（2026-10-24 補完）
 
 | 檢查 | 結果 |
 |---|---|
-| `ANDROID_HOME` / `ANDROID_SDK_ROOT` | 未設定 |
-| `%LOCALAPPDATA%\Android\Sdk` | 不存在 |
-| `adb` | 不在 PATH |
-| 磁碟可用 | 19.5 GB（SDK + NDK 約 8–10 GB） |
+| Android SDK | ✅ `D:\Android\Sdk`（已存在；platforms 34/36、build-tools 34/35、platform-tools 37） |
+| NDK | ✅ 補裝 `ndk;26.1.10909125` |
+| `adb` | ✅ `D:\Android\Sdk\platform-tools\adb.exe`（無連接裝置） |
+| Rust targets | ✅ `aarch64-linux-android`、`armv7-linux-androideabi`、`x86_64-linux-android` |
+| JDK | ✅ Microsoft OpenJDK 17.0.20 |
+| 模擬器 | ⛔ `VirtualizationFirmwareEnabled=False`、無 system image → 不可行 |
+| APK | ✅ 5.46 MB，已簽章 |
 
-**結論**：Android 平台在此環境不可行，走 P0-5 降級（見 `docs/adr/002-shell.md`）。前端程式碼不變。
+### 建置時遇到的三個 Windows 專有問題
+
+1. **專案路徑含中文**（`筆記APP`）
+   Gradle/AGP 直接拒絕：`Your project path contains non-ASCII characters`。
+   解法：`gen/android/gradle.properties` 加 `android.overridePathCheck=true`（實測可正常建置）。
+
+2. **jniLibs 符號連結失敗**
+   Tauri 的 Gradle 插件會把 Cargo 產物 symlink 到 `jniLibs/`；Windows 未開 Developer Mode 時報
+   `Creation symbolic link is not allowed for this system`（`SeCreateSymbolicLinkPrivilege`）。
+   解法：先編譯 Rust，再手動 `Copy-Item` `.so`，最後用 Gradle 排除 rust 任務：
+   `gradlew assembleUniversalRelease -x rustBuildUniversalRelease -x rustBuildArm64Release`
+   已封裝成 `scripts/build-android.ps1`。
+
+3. **簽章金鑰路徑解析**
+   `storeFile = file(...)` 是相對 app module，金鑰實際在 `gen/android/`。
+   解法：`storeFile = rootProject.file(...)`。
+
+### 建置耗時
+
+| 階段 | 耗時 |
+|---|---|
+| 首次 Rust Android 編譯（release） | 8 分 46 秒 |
+| 首次 Gradle（含下載 Gradle 9.6.1） | 約 5 分鐘 |
+| 之後 Gradle（configuration cache 命中） | 約 1 分鐘 |
+
+### 待辦
+
+- 實機側載與 A1 冷啟動計時（需要 USB 連線的 Android 手機）。
+- 目前只打 arm64-v8a（現代手機通用）；若要舊機可加 `armv7-linux-androideabi`。
 
 ## 停損點檢查（計劃書 P0-4）
 
 > 「W2 結束時若兩平台未全通，立即觸發 P0-5 降級決策，不拖到 W3」
 
 - Windows：通過
-- Android：未通過（環境因素）
-- 決策：Windows 維持 Tauri；Android 延後。**未觸發換外殼**，因此 L3 的 +8 h 切換預算未被使用。
+- Android：通過（產物已出）
+- 決策：兩平台都維持 Tauri。**未觸發換外殼**，因此 L3 的 +8 h 切換預算未被使用。
 
 ## 給未來的指令備忘
 
@@ -66,5 +97,6 @@ pnpm --filter @note/web dev        # http://127.0.0.1:5173
 cd apps/web; pnpm tauri dev
 
 # 打包
-pnpm build:desktop
+powershell -File scripts/build-desktop.ps1
+powershell -File scripts/build-android.ps1
 ```

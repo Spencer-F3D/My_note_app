@@ -48,8 +48,20 @@ pnpm --filter @note/server smoke       # 26 項端到端冒煙（需後端已啟
 pnpm -r typecheck
 
 # 桌面版打包（產出 .msi）
-pnpm build:desktop
+powershell -File scripts/build-desktop.ps1
+
+# Android 打包（產出簽章 APK）
+powershell -File scripts/build-android.ps1
 ```
+
+產物統一放在 `release/`：
+
+| 檔案 | 說明 |
+|---|---|
+| `課堂筆記-v1.0.0-windows.msi` | Windows 安裝檔（1.62 MB） |
+| `課堂筆記-v1.0.0-android.apk` | Android 側載檔（5.46 MB，arm64，已簽章） |
+
+> `release/` 內的 `*.msi` / `*.apk` 已被 gitignore，不會進版控。
 
 ## 環境變數
 
@@ -79,4 +91,6 @@ pnpm build:desktop
 
 - 未做離線可寫與自動同步（凍結清單）
 - 未做日曆提醒通知（凍結清單）
-- Android 版尚未打包（見 `docs/spike-shell.md`）
+- Android APK 已產出，但**尚未在實機側載驗證**（本機無裝置、模擬器不可用）
+- 只打 arm64-v8a；舊款 32 位元手機需另加 `armv7-linux-androideabi`
+- 專案路徑含中文，Android 建置依賴 `android.overridePathCheck=true`

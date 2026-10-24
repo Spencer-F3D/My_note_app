@@ -14,10 +14,14 @@
 | 8 | 打包後 App 的 WebView2 內容一開始不在 UIA 樹中，無法自動化 | WebView2 的 accessibility tree 需視窗實際渲染後才完整 | 等視窗渲染後重取 `get_window_state` 即出現完整節點 | 已修（工具用法） |
 | 9 | 在 Tauri App 內用鍵盤輸入沒進到欄位（autofocus 未生效） | 視窗以 `SW_SHOWNOACTIVATE` 啟動，webview 沒拿到焦點 | 先以座標點擊輸入框再輸入 | 已修（驗證流程） |
 | 10 | `restore-drill.mjs` 執行時，`wrangler dev` 仍在跑 | 外部 CLI 與 dev server 共用同一個本機 D1 檔 | 實測可正常寫入並被 dev server 讀到，無需重啟；已在腳本註明會清空資料 | 不修（可接受） |
-| 11 | Android APK 未產出 | 本機缺 Android SDK/NDK，磁碟僅 19.5 GB | 走 P0-5 降級，記錄於 ADR-002；前端程式碼不需改動 | 延後 |
+| 11 | Android APK 未產出 | 本機缺 Android SDK/NDK，磁碟僅 19.5 GB | 改用 D 槽既有 SDK、補裝 NDK 26.1，APK 已產出（5.46 MB） | 已修 |
 | 12 | `pnpm audit` 有 4 high / 5 moderate / 3 low | 全部來自 `wrangler`→`miniflare`→`undici`/`sharp`（僅開發工具鏈） | 已驗證不進 Worker 包與前端包；等上游更新，不強制覆蓋 | 延後 |
 | 13 | 計劃書寫「token 存 tauri store」，實作存 `localStorage` | 少一個 plugin 依賴，WebView2 profile 同樣持久 | 已在 ADR-001 與 security-note 記錄取捨 | 不修（已記錄） |
 | 14 | 手機版日曆標題換行到工具列下方（`order:3`） | 窄螢幕空間不足 | 可接受，維持單行不溢出 | 不修 |
+| 15 | Gradle 拒絕建置：`Your project path contains non-ASCII characters` | 專案路徑含「筆記APP」 | `gen/android/gradle.properties` 加 `android.overridePathCheck=true`，實測可建置 | 已修 |
+| 16 | `pnpm tauri android build` 在 jniLibs 建 symlink 時失敗 | Windows 未開 Developer Mode，缺 `SeCreateSymbolicLinkPrivilege` | `scripts/build-android.ps1` 先編譯 Rust、手動複製 `.so`，再以 Gradle 排除 rust 任務 | 已修 |
+| 17 | release 簽章找不到 keystore：`app\noteapp.keystore` | `storeFile = file(...)` 相對 app module，金鑰在 `gen/android/` | 改 `rootProject.file(...)` | 已修 |
+| 18 | Android 模板預設 `compileSdk=37`，本機只有 34/36 | 模板用最新 SDK | 改 `compileSdk/targetSdk = 36`，`ndkVersion = 26.1.10909125` | 已修 |
 
 ## 尚未處理但已知
 

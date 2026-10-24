@@ -23,12 +23,16 @@
 
 ## 決策
 
-1. **Windows：維持 Tauri v2**，實際產出 `.msi` 並安裝驗證。
-2. **Android：暫緩**（P0-5 的降級路徑）。原因不是 Tauri 不支援，而是本機缺 Android SDK/NDK 且磁碟餘量不足以安全安裝；安裝 SDK 屬於環境工作，不影響架構。
-3. 前端 UI 與後端完全不依賴外殼，Android 版日後只需補 `tauri android init` 與簽章，**不需要改動 `apps/web/src` 或 `apps/server`**。這是「共用一份 React UI」的具體驗證。
+1. **Windows：維持 Tauri v2**，實際產出 `.msi` 並驗證（已登入、載入資料）。
+2. **Android：維持 Tauri v2**，已於 2026-10-24 成功產出簽章 APK（`release/課堂筆記-v1.0.0-android.apk`，5.46 MB）。
+   - 使用者在 D 槽已有 Android SDK（`D:\Android\Sdk`），只補裝 NDK 26.1.10909125。
+   - 專案路徑含中文（`筆記APP`），需在 `gradle.properties` 設 `android.overridePathCheck=true`。
+   - Windows 未開 Developer Mode，Tauri 的 jniLibs symlink 會失敗；改由 `scripts/build-android.ps1` 手動複製 `.so` 後直接呼叫 Gradle。
+3. 前端 UI 與後端完全不依賴外殼：Android 版沿用同一份 `apps/web/src`，只多了 `gen/android` 外殼與簽章設定。
 
 ## 後果
 
-- 里程碑 M3（Android APK）在本次交付中未達成，已記錄於 `docs/acceptance-report.md` 的 A9。
-- 計劃書 §6 L3 的「換外殼切換 8 h」未被觸發：Windows 平台一次通過。
-- 若日後要補 Android：安裝 SDK/NDK → `pnpm tauri android init` → 設定 `applicationId` 與簽章 → `pnpm tauri android build`。
+- 里程碑 M3（Android APK）**已達成產物**：APK 已簽章（CN=Spencer）、`applicationId=com.spencer.noteapp`、minSdk 24 / targetSdk 36、含 arm64-v8a 原生庫。
+- **實機安裝與 A1 計時仍待驗證**：本機無 USB 裝置，且 VT-x 未曝露、無系統鏡像，模擬器不可行。
+- 計劃書 §6 L3 的「換外殼切換 8 h」未被觸發：兩個平台都維持 Tauri。
+- 重新建置：`powershell -File scripts/build-android.ps1`（細節見 `docs/spike-shell.md`）。

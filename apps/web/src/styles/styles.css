@@ -575,6 +575,11 @@ mark {
   display: none;
 }
 
+/* 手機專用「完成」；桌面隱藏 */
+.editor-done {
+  display: none;
+}
+
 .save-status {
   font-size: 12.5px;
   color: var(--text-muted);
@@ -1386,6 +1391,28 @@ mark {
 
   .editor-back {
     display: inline-flex;
+  }
+
+  .editor-done {
+    display: inline-flex;
+  }
+
+  /* P3-4：手機觸控區與字級 */
+  .editor-toolbar .btn {
+    min-height: 40px;
+  }
+
+  .note-item {
+    padding: 12px 12px;
+  }
+
+  .note-item-title {
+    font-size: 15.5px;
+  }
+
+  .cal-chip,
+  .week-event {
+    min-height: 28px;
   }
 
   .note-list {

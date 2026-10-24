@@ -7,8 +7,16 @@ dist/
 build/
 apps/web/dist/
 apps/web/src-tauri/target/
-apps/web/src-tauri/gen/
 apps/stub-origin/dist/
+
+# Android 專案本身要進版控（含 Gradle 設定與簽章設定），但產物與機器相關檔不進
+apps/web/src-tauri/gen/android/app/build/
+apps/web/src-tauri/gen/android/build/
+apps/web/src-tauri/gen/android/buildSrc/build/
+apps/web/src-tauri/gen/android/.gradle/
+apps/web/src-tauri/gen/android/local.properties
+apps/web/src-tauri/gen/android/app/src/main/jniLibs/
+apps/web/src-tauri/gen/android/app/src/main/assets/*
 
 # Tauri
 target/
@@ -17,6 +25,11 @@ target/
 *.apk
 *.exe
 *.dmg
+
+# Android 簽章（絕不進版控）
+*.keystore
+*.jks
+apps/web/src-tauri/gen/android/keystore.properties
 
 # Cloudflare 本機狀態
 .wrangler/

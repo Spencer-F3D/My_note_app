@@ -96,8 +96,12 @@ export default function NotesPage() {
   const savedRef = useRef<{ title: string; content: string }>({ title: '', content: '' });
   const draftRef = useRef<Draft | null>(null);
   const selectedRef = useRef<string | null>(null);
+  const titleRef = useRef<HTMLInputElement>(null);
+  const coldStartDone = useRef(false);
   draftRef.current = draft;
   selectedRef.current = selectedId;
+
+  const isAndroid = /android/i.test(navigator.userAgent);
 
   const notesQuery = useQuery({
     queryKey: ['notes', debouncedSearch],
@@ -243,10 +247,32 @@ export default function NotesPage() {
       setSelectedId(note.id);
       setMobileEditing(true);
       setStatus('idle');
+      window.setTimeout(() => titleRef.current?.focus(), 60);
     } catch (err) {
       setErrorBanner(err instanceof Error ? err.message : '新增失敗');
     }
   }, [flush, queryClient]);
+
+  /* P3-3 Android 冷啟動直達新增筆記：每次啟動一次，且沿用已存在的空白草稿 */
+  useEffect(() => {
+    if (!isAndroid || coldStartDone.current) return;
+    if (!notesQuery.isSuccess || selectedRef.current) return;
+
+    try {
+      if (sessionStorage.getItem('noteapp.coldstart') === '1') return;
+      sessionStorage.setItem('noteapp.coldstart', '1');
+    } catch {
+      /* 私密模式 */
+    }
+
+    coldStartDone.current = true;
+    const latest = notesQuery.data?.items?.[0];
+    if (latest && latest.title.trim() === '' && latest.content.trim() === '') {
+      void selectNote(latest.id);
+      return;
+    }
+    void handleNew();
+  }, [isAndroid, notesQuery.isSuccess, notesQuery.data, selectNote, handleNew]);
 
   const handleDelete = useCallback(async (): Promise<void> => {
     const id = selectedRef.current;
@@ -386,11 +412,22 @@ export default function NotesPage() {
               <button type="button" className="btn btn-danger-ghost" onClick={() => setConfirmDelete(true)}>
                 刪除
               </button>
+              <button
+                type="button"
+                className="btn btn-primary editor-done"
+                onClick={() => {
+                  void flush();
+                  setMobileEditing(false);
+                }}
+              >
+                完成
+              </button>
             </div>
 
             {recovered ? <div className="recovered-note">已恢復上次未儲存的內容，確認後會自動儲存。</div> : null}
 
             <input
+              ref={titleRef}
               className="editor-title"
               value={draft.title}
               placeholder="標題"

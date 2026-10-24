@@ -7,15 +7,15 @@
 
 | # | 標準 | 結果 | 證據 |
 |---|---|---|---|
-| A1 | 手機記錄夠快 | ⛔ 未驗證 | Android 未打包（見 `docs/adr/002-shell.md`） |
+| A1 | 手機記錄夠快 | ⛔ 未驗證 | APK 已產出（`release/…-android.apk`）；無實機可計時 |
 | A2 | 跨裝置可見 | ⚠️ 部分 | 同一後端、無手動同步；未做兩台實機計時 |
 | A3 | 日曆不漏 | ✅ 通過 | `scripts/acceptance-check.mjs`（自動化） |
 | A4 | 資料不丟 | ✅ 通過 | `docs/restore-drill.md` |
 | A5 | 兩端一致 | ✅ 通過 | `scripts/consistency-check.mjs`（10 組，10/10）+ `scripts/e2e-check.mjs`（UI 二選一） |
-| A6 | 認證有效 | ✅ 通過 | `scripts/acceptance-check.mjs` + 41 項單元測試 |
+| A6 | 認證有效 | ✅ 通過 | `scripts/acceptance-check.mjs` + 42 項單元測試 |
 | A7 | 輸入不白打 | ✅ 通過 | `scripts/acceptance-check.mjs`（CDP 斷網） |
 | A8 | 額度安全 | ⛔ 未驗證 | 需連續 3 個工作天真實使用（計劃書 §8） |
-| A9 | 可安裝 | ⚠️ 部分 | `.msi` 已產出並啟動驗證；未在乾淨機器安裝 |
+| A9 | 可安裝 | ⚠️ 部分 | 兩平台產物已出、簽章已驗；Android 未實機側載 |
 | A10 | 備份心跳可見 | ✅ 通過 | `scripts/acceptance-check.mjs`（自動化） |
 
 **測試總覽**
@@ -81,13 +81,24 @@
 
 ---
 
-## A1 / A2 / A5 / A8 / A9 的說明（未達「全綠」）
+## A1 / A2 / A8 / A9 的說明（未達「全綠」）
 
-### A1 手機記錄夠快 — 未驗證
+### A1 手機記錄夠快 — 未驗證（APK 已產出）
 
-Android SDK/NDK 未安裝且磁碟不足（`docs/adr/002-shell.md`）。UI 已為此設計：
-底部導航、冷啟動直達清單、「＋ 新增筆記」一鍵、標題自動聚焦、2 秒自動儲存。
-**但沒有實機計時，不能算通過。**
+Android APK 已建置並簽章（`release/課堂筆記-v1.0.0-android.apk`），UI 也為此做了三件事：
+
+1. **冷啟動直達新增筆記**：Android 首次進 `/notes` 自動開一則新筆記（若最新一則已是空白草稿則沿用，避免堆垃圾）
+2. **標題自動聚焦**：新增後 60 ms 聚焦標題輸入框
+3. **單鍵完成**：編輯器工具列多了「完成」，一鍵儲存並回清單（手機觸控區 ≥ 40 px）
+
+**但沒有實機，無法計時**：本機未連接 USB 裝置；`VirtualizationFirmwareEnabled=False` 且無 system image，模擬器不可行。因此「中位數 ≤ 10 s、點擊 ≤ 3 次」無數據，**不得視為通過**。
+
+待辦（接上手機即可）：
+
+```powershell
+adb install -r "release\課堂筆記-v1.0.0-android.apk"
+# 從桌面圖示冷啟動計時 10 次，記錄中位數與點擊數
+```
 
 ### A2 跨裝置可見 — 部分
 
@@ -120,14 +131,23 @@ UI 層另由 `scripts/e2e-check.mjs` 驗證「衝突對話框 → 保留本機 �
 計劃書要求在 W12 起連續 3 個工作天、每天 ≥1 小時真實使用後看儀表板。
 本次交付無法替代真實使用時間，**不得視為通過**。
 
-### A9 可安裝 — 部分
+### A9 可安裝 — 部分（兩平台產物都有，Android 未實機安裝）
 
-- ✅ `課堂筆記_1.0.0_x64_zh-TW.msi`（1.62 MiB）已產出
+Windows：
+
+- ✅ `release/課堂筆記-v1.0.0-windows.msi`（1.62 MiB）已產出
 - ✅ `noteapp.exe` 實際啟動，視窗標題「課堂筆記」
 - ✅ 在打包後的 App 內以真實帳密登入成功，載入 5 則筆記（`docs/evidence/tauri-after-login2.png`）
 - ✅ **改指向雲端後端重新打包，App 內登入成功並載入雲端資料**（`docs/evidence/tauri-cloud-login.png`，Origin `http://tauri.localhost` → HTTPS Worker → D1）
 - ⚠️ 未在「乾淨的 Windows」上安裝 MSI（本機已有開發環境）
-- ⛔ APK 未產出
+
+Android：
+
+- ✅ `release/課堂筆記-v1.0.0-android.apk`（5.46 MiB）已產出並簽章
+- ✅ `aapt2 dump badging`：`com.spencer.noteapp`、label「課堂筆記」、minSdk 24 / targetSdk 36
+- ✅ `apksigner verify --print-certs`：CN=Spencer，SHA-256 `55460421…`
+- ✅ 內含 `lib/arm64-v8a/libnoteapp_lib.so`（3.91 MiB）
+- ⛔ **未實機側載啟動**：無 USB 裝置、無模擬器（虛擬化未開）
 
 ---
 

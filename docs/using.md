@@ -2,12 +2,26 @@
 
 ## 安裝（Windows）
 
-1. 取得 `課堂筆記_1.0.0_x64_zh-TW.msi`（位於 `apps/web/src-tauri/target/release/bundle/msi/`）。
+1. 取得 `release/課堂筆記-v1.0.0-windows.msi`。
 2. 雙擊安裝。若 Windows SmartScreen 跳出警告：
    - 點「更多資訊」→「仍要執行」（自用未購買簽章，屬預期行為）。
 3. 從開始功能表開啟「課堂筆記」。
 
 解除安裝：設定 → 應用程式 → 課堂筆記 → 解除安裝。**解除安裝不會刪除雲端資料。**
+
+## 安裝（Android）
+
+1. 取得 `release/課堂筆記-v1.0.0-android.apk`（v1.0.0，5.46 MB，arm64）。
+2. 用手機開啟（USB 傳輸、雲端硬碟、或 `adb install`）：
+   ```powershell
+   adb install -r "release\課堂筆記-v1.0.0-android.apk"
+   ```
+3. 第一次安裝會要求「允許安裝未知來源應用程式」，允許後即可側載。
+   Play Protect 可能提示「未知開發人員」，選「仍要安裝」。
+
+- `applicationId`：`com.spencer.noteapp`
+- 最低 Android 版本：7.0（API 24）
+- 已用自簽金鑰簽章；**升級時必須用同一把金鑰**，否則需先解除安裝。
 
 ## 登入
 
@@ -15,6 +29,7 @@
 - 密碼：見 `apps/server/.dev.vars` 的 `SEED_PASSWORD`（預設 `Spencer_13`，建議自行更換）
 - 勾選「記住我」會記住帳號（不記密碼）。
 - 登入狀態保留 30 天；過期後會自動回到登入頁，不會白屏。
+- Windows 與 Android 連同一個雲端後端，登入後看到的是同一份資料。
 
 ## 筆記
 
